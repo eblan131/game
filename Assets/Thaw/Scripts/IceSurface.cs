@@ -202,11 +202,11 @@ public class IceSurface : MonoBehaviour
 
         mat.SetTexture("_BaseMap", iceTex);
         mat.SetTexture("_BumpMap", iceNormalTex);
-        mat.SetFloat("_BumpScale", 1.5f);
+        mat.SetFloat("_BumpScale", 1.2f);
         mat.SetTexture("_DetailNormalMap", iceDetailNormalTex);
         mat.SetFloat("_DetailNormalMapScale", 2.0f);
         mat.SetColor("_BaseColor", Color.white);
-        mat.SetFloat("_Smoothness", 0.85f);   // Higher for ice specular
+        mat.SetFloat("_Smoothness", 0.88f);   // High for ice specular
         mat.SetFloat("_Metallic", 0.0f);
         mat.SetFloat("_OcclusionStrength", 0.5f);
 
@@ -242,16 +242,16 @@ public class IceSurface : MonoBehaviour
 
         var px = new Color32[size * size];
 
-        // === ICE PALETTE ===
-        Color deepIce    = new Color(0.06f, 0.15f, 0.28f);
-        Color midIce     = new Color(0.12f, 0.30f, 0.48f);
-        Color clearIce   = new Color(0.25f, 0.50f, 0.72f);
-        Color surfIce    = new Color(0.45f, 0.72f, 0.90f);
-        Color brightSurf = new Color(0.65f, 0.88f, 1.00f);
-        Color hoarFrost  = new Color(0.95f, 1.00f, 1.00f);
-        Color crackWhite = new Color(0.90f, 0.97f, 1.00f);
-        Color crackBlue  = new Color(0.30f, 0.60f, 0.90f);
-        Color bubbleDark = new Color(0.04f, 0.10f, 0.18f);
+        // === REAL ICE PALETTE - light, clean, blue-white ===
+        Color deepIce    = new Color(0.12f, 0.25f, 0.42f);
+        Color midIce     = new Color(0.22f, 0.40f, 0.60f);
+        Color clearIce   = new Color(0.35f, 0.55f, 0.75f);
+        Color surfIce    = new Color(0.55f, 0.75f, 0.90f);
+        Color brightSurf = new Color(0.75f, 0.88f, 0.98f);
+        Color frostWhite = new Color(0.92f, 0.97f, 1.00f);
+        Color crackDark   = new Color(0.08f, 0.18f, 0.32f);
+        Color crackLight  = new Color(0.60f, 0.80f, 0.95f);
+        Color bubbleColor = new Color(0.15f, 0.30f, 0.50f);
 
         for (int y = 0; y < size; y++)
         {
@@ -260,19 +260,16 @@ public class IceSurface : MonoBehaviour
                 float u = (float)x / size;
                 float v = (float)y / size;
 
-                // SCALED DOWN 5x for LARGER features (was 2.0, 4.5, 9.0, 18.0, 36.0)
-                float d1 = Mathf.PerlinNoise(u * 0.4f + 13.7f, v * 0.4f + 5.3f);
-                float d2 = Mathf.PerlinNoise(u * 0.9f + 41.2f, v * 0.9f + 71.9f);
-                float d3 = Mathf.PerlinNoise(u * 1.8f + 91.1f, v * 1.8f + 27.4f);
-                float d4 = Mathf.PerlinNoise(u * 3.6f + 137.0f, v * 3.6f + 89.0f);
-                float d5 = Mathf.PerlinNoise(u * 7.2f + 211.0f, v * 7.2f + 173.0f);
-                float density = d1 * 0.40f + d2 * 0.25f + d3 * 0.15f + d4 * 0.12f + d5 * 0.08f;
+                // CLEAN BASE - only 2 octaves, smooth
+                float base1 = Mathf.PerlinNoise(u * 1.5f + 10f, v * 1.5f + 20f);
+                float base2 = Mathf.PerlinNoise(u * 3.0f + 30f, v * 3.0f + 40f);
+                float density = base1 * 0.7f + base2 * 0.3f;
 
-                // DRAMATIC color gradient
-                Color c = Color.Lerp(deepIce, midIce, Mathf.SmoothStep(0f, 0.8f, density));
-                c = Color.Lerp(c, clearIce, Mathf.SmoothStep(0.2f, 0.6f, density));
-                c = Color.Lerp(c, surfIce, Mathf.SmoothStep(0.5f, 0.85f, density));
-                c = Color.Lerp(c, brightSurf, Mathf.SmoothStep(0.8f, 1.0f, density) * 0.8f);
+                // Smooth color gradient
+                Color c = Color.Lerp(deepIce, midIce, Mathf.SmoothStep(0f, 0.7f, density));
+                c = Color.Lerp(c, clearIce, Mathf.SmoothStep(0.3f, 0.6f, density));
+                c = Color.Lerp(c, surfIce, Mathf.SmoothStep(0.5f, 0.8f, density));
+                c = Color.Lerp(c, brightSurf, Mathf.SmoothStep(0.75f, 1.0f, density) * 0.6f);
 
                 // CRACKS - SCALED 5x (was 10, 20, 40)
                 float crack1 = RidgeNoise(u * 2f + 100f, v * 2f + 200f);
@@ -284,8 +281,8 @@ public class IceSurface : MonoBehaviour
                 if (crackNet > 0.05f)
                 {
                     float crackEdge = Mathf.Clamp01(crackNet * 3f);
-                    c = Color.Lerp(c, crackBlue, crackNet * 0.7f);
-                    c = Color.Lerp(c, crackWhite, crackEdge * 0.9f);
+                    c = Color.Lerp(c, crackDark, crackNet * 0.7f);
+                    c = Color.Lerp(c, crackLight, crackEdge * 0.9f);
                 }
 
                 // MICRO CRACKS - SCALED 5x (was 80)
@@ -298,7 +295,7 @@ public class IceSurface : MonoBehaviour
                 if (bubble < 0.12f)
                 {
                     float bubbleIntensity = 1f - bubble / 0.12f;
-                    c = Color.Lerp(c, bubbleDark, bubbleIntensity * 0.7f);
+                    c = Color.Lerp(c, bubbleColor, bubbleIntensity * 0.5f);
                 }
 
                 float microBubble = VoronoiNoise(u * 12f + 1000f, v * 12f + 1100f);
@@ -307,39 +304,19 @@ public class IceSurface : MonoBehaviour
                     c = Color.Lerp(c, new Color(0.08f, 0.18f, 0.30f), (1f - microBubble/0.05f) * 0.5f);
                 }
 
-                // FROST - SCALED 5x (was 140, 280, 560)
-                float frost1 = Mathf.PerlinNoise(u * 28f + 1100f, v * 28f + 1200f);
-                float frost2 = Mathf.PerlinNoise(u * 56f + 1300f, v * 56f + 1400f);
-                float frost3 = Mathf.PerlinNoise(u * 112f + 1500f, v * 112f + 1600f);
-                float frostMask = Mathf.Abs(frost1 - 0.5f) * 0.5f + Mathf.Abs(frost2 - 0.5f) * 0.3f + Mathf.Abs(frost3 - 0.5f) * 0.2f;
-                if (frostMask < 0.025f)
+                // FROST - subtle, sparse
+                float frostNoise = Mathf.PerlinNoise(u * 40f + 1100f, v * 40f + 1200f);
+                if (frostNoise > 0.72f)
                 {
-                    float k = 1f - frostMask / 0.025f;
-                    c = Color.Lerp(c, hoarFrost, k * 0.6f);
+                    float k = (frostNoise - 0.72f) / 0.28f;
+                    c = Color.Lerp(c, frostWhite, k * 0.4f);
                 }
 
-                // SUBSURFACE
+                // SUBSURFACE SCATTERING - subtle blue glow
                 float ssDepth = 1f - density;
-                c.r += ssDepth * 0.04f;
-                c.g += ssDepth * 0.08f;
-                c.b += ssDepth * 0.14f;
-
-                // SPECULAR - SCALED 5x (was 160)
-                float specVar = Mathf.PerlinNoise(u * 32f + 1500f, v * 32f + 1600f);
-                float gloss = 0.75f + specVar * 0.25f;
-                c *= gloss;
-
-                // FRESNEL - SCALED 5x (was 5) - bright edges for ice look
-                float edgeDetect = Mathf.Abs(Mathf.PerlinNoise(u * 1f + 2000f, v * 1f + 2100f) - 0.5f) * 2f;
-                if (edgeDetect > 0.7f) c *= 1.0f + (edgeDetect - 0.7f) * 2.0f;
-
-                // MURKY ICE: desaturate deep areas
-                float murk = 1f - density * 0.5f;
-                float gray = (c.r + c.g + c.b) / 3f;
-                c = Color.Lerp(c, new Color(gray, gray, gray), murk * 0.35f);
-                
-                // Darken dense ice slightly
-                c *= 0.88f + density * 0.12f;
+                c.r += ssDepth * 0.02f;
+                c.g += ssDepth * 0.05f;
+                c.b += ssDepth * 0.10f;
 
                 c.r = Mathf.Clamp01(c.r);
                 c.g = Mathf.Clamp01(c.g);
@@ -347,20 +324,13 @@ public class IceSurface : MonoBehaviour
 
                 // === ALPHA: 95-99% opaque, only grazing angles slightly transparent ===
                 // Base alpha: 0.95 (thin) to 0.99 (thick) - essentially opaque
-                float alpha = Mathf.Lerp(0.95f, 0.99f, density);
-                
-                // Fresnel: edges catch light, slightly more transparent (simulate thin edges)
-                if (edgeDetect > 0.75f)
-                {
-                    float fresnel = (edgeDetect - 0.75f) * 4f;  // 0 to 1 at max edge
-                    alpha = Mathf.Lerp(alpha, 0.85f, fresnel);  // edges down to 85%
-                }
+                float alpha = Mathf.Lerp(0.85f, 0.97f, density);
                 
                 // Cracks: slightly more transparent
-                alpha *= 1f - crackNet * 0.08f;
+                alpha *= 1f - crackNet * 0.15f;
                 
                 // Frost: fully opaque
-                if (frostMask < 0.025f) alpha = 0.99f;
+                if (frostNoise > 0.72f) alpha = Mathf.Min(alpha + 0.05f, 0.98f);
                 
                 alpha = Mathf.Clamp01(alpha);
 
