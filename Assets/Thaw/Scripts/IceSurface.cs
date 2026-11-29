@@ -8,7 +8,7 @@ public class IceSurface : MonoBehaviour
     [Header("Grid")]
     [Range(8, 160)]
     public int resolution = 120;
-    public float planeSize = 600f;  // 10x bigger (was 60) - 6000 was too big
+    public float planeSize = 1000f;  // 1000x1000 platform
 
     [Header("Ice")]
     public float iceHeight = 8f;
