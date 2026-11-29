@@ -8,7 +8,7 @@ public class IceSurface : MonoBehaviour
     [Header("Grid")]
     [Range(8, 160)]
     public int resolution = 120;
-    public float planeSize = 60f;
+    public float planeSize = 600f;  // 10x bigger (was 60) - 6000 was too big
 
     [Header("Ice")]
     public float iceHeight = 8f;
@@ -22,7 +22,7 @@ public class IceSurface : MonoBehaviour
 
     [Header("Look")]
     [Tooltip("Мир: сколько метров приходится на один повтор текстуры")]
-    public float textureWorldScale = 16f;
+    public float textureWorldScale = 32f;  // 2x stretched (was 16)
     public int textureSize = 256;
 
     [Header("Performance")]
@@ -225,8 +225,8 @@ public class IceSurface : MonoBehaviour
         mat.EnableKeyword("_EMISSION");
         mat.SetColor("_EmissionColor", new Color(0.02f, 0.05f, 0.12f));
 
-        // 16x tiling
-        mat.mainTextureScale = Vector2.one * 16f;
+        // 32x tiling (2x stretch)
+        mat.mainTextureScale = Vector2.one * 32f;
         mat.mainTextureOffset = Vector2.zero;
 
         return mat;
