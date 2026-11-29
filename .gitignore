@@ -137,5 +137,22 @@ crashlytics-build.properties
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
 
-# Unity Version Control (Plastic) workspace metadata -- this repo is tracked by git instead
-/.plastic/
+# ===== THAW project specific =====
+# Screenshots (generated during dev)
+Assets/Screenshots/*.png
+!Assets/Screenshots/.gitkeep
+
+# THAW local settings
+Assets/Thaw/Settings/
+
+# Build artifacts
+Builds/
+*.apk
+*.exe
+*.app
+*.ipa
+
+# Rider/VS personal settings
+*.DotSettings.user
+*.suo
+*.userprefs
